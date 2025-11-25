@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>小程序案例宇宙</title>
+    <meta name="description" content="科技与人文交织的小程序案例展示平台" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero__meta">
+          <p class="badge">Mini Program Atlas</p>
+          <p class="meta">实时洞察 · 城市触感 · 场景共振</p>
+          <p class="badge admin-badge hidden" id="adminBadge">管理员模式</p>
+        </div>
+        <h1>
+          在科技的秩序里<br />
+          捕捉人文的温度
+        </h1>
+        <p class="lede">
+          覆盖多城市多业态的小程序案例库，帮助品牌快速洞察线下门店与线上触点的协同方式，
+          并支持实时维护、增删和跳转能力。
+        </p>
+        <div class="hero__actions">
+          <button id="exploreBtn">开始探索</button>
+          <button class="ghost hidden" id="addCaseBtn">录入新案例</button>
+          <button type="button" class="ghost" id="adminLoginBtn" onclick="window.handleAdminClick && window.handleAdminClick(event)">管理员登录</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="filters" id="filters">
+          <div class="filter-field">
+            <label for="cityFilter">所在城市</label>
+            <select id="cityFilter"></select>
+          </div>
+          <div class="filter-field">
+            <label for="typeFilter">门店业态</label>
+            <select id="typeFilter"></select>
+          </div>
+          <div class="filter-field full">
+            <label for="keywordFilter">关键词</label>
+            <input
+              type="search"
+              id="keywordFilter"
+              placeholder="输入品牌、亮点、技术等关键词"
+            />
+          </div>
+        </section>
+
+        <section class="cases">
+          <div class="cases__header">
+            <div>
+              <p class="badge muted">Case Matrix</p>
+              <h2>案例矩阵</h2>
+            </div>
+            <p class="cases__count" id="caseCount">0 个案例</p>
+          </div>
+          <div class="case-grid" id="caseGrid"></div>
+          <p class="empty" id="emptyState">暂无匹配的案例，请尝试调整筛选条件。</p>
+        </section>
+
+        <section class="console hidden">
+          <div class="console__header">
+            <div>
+              <p class="badge muted">Console</p>
+              <h2>人工控制台</h2>
+              <p class="subtitle">
+                在这里维护案例数据。所有操作即时生效并缓存在本地浏览器，便于演示与验收。
+              </p>
+            </div>
+            <button id="consoleAddBtn">新增案例</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>案例名称</th>
+                  <th>城市</th>
+                  <th>业态</th>
+                  <th>标签</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="caseTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="caseModal">
+      <form id="caseForm" method="dialog">
+        <header>
+          <h3 id="modalTitle">新增案例</h3>
+          <button type="button" class="icon" id="closeModalBtn" aria-label="关闭窗口">
+            ×
+          </button>
+        </header>
+        <div class="form-grid">
+          <label>
+            案例名称
+            <input name="name" type="text" required />
+          </label>
+          <label>
+            城市
+            <input name="city" type="text" required />
+          </label>
+          <label>
+            门店业态
+            <input name="storeType" type="text" required />
+          </label>
+          <label>
+            小程序链接
+            <input name="miniProgramUrl" type="text" placeholder="https:// 或 #小程序://应用名/路径" required />
+          </label>
+          <label>
+            二维码图片（URL）
+            <input name="qrcodeImage" type="url" placeholder="https:// 小程序二维码图片链接（可选）" />
+            <small style="display: block; margin-top: 4px; color: var(--text-muted); font-size: 12px;">用于微信小程序短链，在非微信浏览器中显示。如不填写，将自动生成二维码。</small>
+          </label>
+          <label>
+            封面图（URL）
+            <input name="coverImage" type="url" placeholder="https://" required />
+          </label>
+          <label>
+            关键词 / 技术
+            <input name="technologies" type="text" placeholder="以逗号分隔" />
+          </label>
+          <label class="full">
+            案例亮点
+            <textarea name="description" rows="4" required></textarea>
+          </label>
+        </div>
+        <footer>
+          <button type="button" class="ghost" id="cancelModalBtn">取消</button>
+          <button type="submit">保存</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="authModal">
+      <form id="authForm" method="dialog">
+        <header>
+          <h3>管理员验证</h3>
+          <button type="button" class="icon" id="closeAuthBtn" aria-label="关闭窗口">×</button>
+        </header>
+        <div class="form-grid single">
+          <label>
+            访问口令
+            <input name="password" type="password" autocomplete="off" required />
+          </label>
+          <p id="authError" class="error-text" aria-live="polite"></p>
+        </div>
+        <footer>
+          <button type="button" class="ghost" id="cancelAuthBtn">取消</button>
+          <button type="submit">进入控制台</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="qrcodeModal">
+      <div class="qrcode-content">
+        <header>
+          <h3>微信小程序</h3>
+          <button type="button" class="icon" id="closeQrcodeBtn" aria-label="关闭窗口">×</button>
+        </header>
+        <div class="qrcode-body">
+          <p class="qrcode-tip">请在微信中扫描二维码打开小程序</p>
+          <div id="qrcodeContainer" class="qrcode-container"></div>
+          <p class="qrcode-link" id="qrcodeLinkText"></p>
+          <div class="qrcode-actions">
+            <button type="button" class="ghost" id="copyLinkBtn">复制链接</button>
+            <button type="button" id="openInWechatBtn">在微信中打开</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <template id="caseCardTemplate">
+      <article class="case-card">
+        <div class="case-card__cover"></div>
+        <div class="case-card__body">
+          <div class="chip-line">
+            <span class="chip city"></span>
+            <span class="chip type"></span>
+          </div>
+          <h3></h3>
+          <p class="desc"></p>
+          <div class="tech-tags"></div>
+        </div>
+        <div class="case-card__actions">
+          <a target="_blank" rel="noopener noreferrer">打开小程序</a>
+        </div>
+      </article>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
